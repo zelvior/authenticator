@@ -28,13 +28,26 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        run: |
+          set -euo pipefail
+          SDK_ROOT=/opt/android-sdk
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "SDK installed:"; ls "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
 
       - name: Bundle web app into APK assets
         run: |
           mkdir -p android/app/src/main/assets
           cp -r index.html css js vendor android/app/src/main/assets/
-          ls -R android/app/src/main/assets | head -20
+          ls android/app/src/main/assets
 
       - name: Determine release version
         run: |
@@ -52,6 +65,11 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Release version: $VERSION"
+
+      - name: Verify Gradle bootstrap
+        run: |
+          cd android
+          ./gradlew --version
 
       - name: Build universal APK (armeabi-v7a + arm64-v8a)
         run: |
