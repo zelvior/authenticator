@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.aegis.authenticator'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.aegis.authenticator"
+        // Oldest supported Android (5.0, API 21) through the latest (15, API 35)
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    // Universal APK: one file containing every ABI instead of per-ABI split APKs.
+    // This APK runs on armeabi-v7a (32-bit ARM) and arm64-v8a (64-bit ARM) —
+    // and on x86/x86_64 too, since the app ships no native libraries.
+    splits {
+        abi {
+            enable = false
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+    ndk {
+        abiFilters += ['armeabi-v7a', 'arm64-v8a']
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader: serves the web app over a virtual https origin so
+    // ES modules and the Web Crypto API work from an offline APK (API 21+).
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

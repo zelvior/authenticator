@@ -1,0 +1,28 @@
+{
+  "name": "authenticator",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/totp.test.mjs",
+    "start": "python3 -m http.server 4173",
+    "test:vault": "node test/vault.test.mjs",
+    "screenshot": "node screenshot.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zelvior/authenticator.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/zelvior/authenticator/issues"
+  },
+  "homepage": "https://github.com/zelvior/authenticator#readme",
+  "type": "module",
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}
