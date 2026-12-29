@@ -15,8 +15,8 @@ import org.json.JSONObject;
  * Intercepts the Google OAuth PKCE redirect
  * (https://appassets.androidplatform.net/?...).
  *
- * Exchanges the authorization code for tokens, saves them to preferences,
- * and MainActivity picks them up in onResume.
+ * Exchanges the authorization code for tokens (on a background thread),
+ * saves them to preferences, and MainActivity picks them up in onResume.
  */
 public class OAuthCallbackActivity extends AppCompatActivity {
 
@@ -58,30 +58,33 @@ public class OAuthCallbackActivity extends AppCompatActivity {
             return;
         }
 
-        try {
-            JSONObject tokens = GoogleBackup.exchangeCode(code, verifier);
-            ed.putString(MainActivity.KEY_GDRIVE_ACCESS, tokens.optString("access_token", ""));
-            long expiresIn = tokens.optLong("expires_in", 3600);
-            ed.putLong(MainActivity.KEY_GDRIVE_EXPIRES,
-                    System.currentTimeMillis() + (expiresIn - 60) * 1000);
-            String refreshToken = tokens.optString("refresh_token", "");
-            if (!refreshToken.isEmpty()) {
-                ed.putString(MainActivity.KEY_GDRIVE_REFRESH, refreshToken);
-            }
-            String accessToken = tokens.optString("access_token", "");
-            if (!accessToken.isEmpty()) {
-                try {
-                    String email = GoogleBackup.getUserEmail(accessToken);
-                    if (email != null) ed.putString(MainActivity.KEY_GDRIVE_EMAIL, email);
-                } catch (Exception ignored) {
+        // Network call — run off the main thread.
+        new Thread(() -> {
+            try {
+                JSONObject tokens = GoogleBackup.exchangeCode(code, verifier);
+                ed.putString(MainActivity.KEY_GDRIVE_ACCESS, tokens.optString("access_token", ""));
+                long expiresIn = tokens.optLong("expires_in", 3600);
+                ed.putLong(MainActivity.KEY_GDRIVE_EXPIRES,
+                        System.currentTimeMillis() + (expiresIn - 60) * 1000);
+                String refreshToken = tokens.optString("refresh_token", "");
+                if (!refreshToken.isEmpty()) {
+                    ed.putString(MainActivity.KEY_GDRIVE_REFRESH, refreshToken);
                 }
+                String accessToken = tokens.optString("access_token", "");
+                if (!accessToken.isEmpty()) {
+                    try {
+                        String email = GoogleBackup.getUserEmail(accessToken);
+                        if (email != null) ed.putString(MainActivity.KEY_GDRIVE_EMAIL, email);
+                    } catch (Exception ignored) {
+                    }
+                }
+            } catch (Exception e) {
+                ed.putString("oauth_error", e.getMessage());
             }
-        } catch (Exception e) {
-            ed.putString("oauth_error", e.getMessage());
-        }
-        ed.remove("oauth_state");
-        ed.remove("oauth_verifier");
-        ed.apply();
-        finishAffinity();
+            ed.remove("oauth_state");
+            ed.remove("oauth_verifier");
+            ed.apply();
+            finishAffinity();
+        }).start();
     }
 }
