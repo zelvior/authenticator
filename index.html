@@ -16,10 +16,20 @@
         <img src="logo.png" alt="Aegis" class="logo-img" />
       </div>
       <h1>Aegis Authenticator</h1>
-      <p id="lockSubtitle" class="lock-subtitle">Your vault is encrypted with a key derived from your master password.</p>
-      <form id="lockForm" autocomplete="off">
-        <input id="lockPassword" type="password" placeholder="Master password" autocomplete="current-password" spellcheck="false" />
-        <input id="lockPassword2" type="password" placeholder="Repeat password" class="hidden" autocomplete="new-password" spellcheck="false" />
+      <p id="lockSubtitle" class="lock-subtitle">Your vault is encrypted with a key derived from your 4-digit passcode.</p>
+      <form id="lockForm" autocomplete="off" novalidate>
+        <div class="passcode" id="lockPasscode" role="group" aria-label="Passcode">
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Passcode digit 1" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Passcode digit 2" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Passcode digit 3" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Passcode digit 4" />
+        </div>
+        <div class="passcode hidden" id="lockPasscode2" role="group" aria-label="Confirm passcode">
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Confirm digit 1" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Confirm digit 2" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Confirm digit 3" />
+          <input class="pass-digit" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Confirm digit 4" />
+        </div>
         <button type="submit" id="lockSubmit" class="btn btn-primary btn-block">Unlock</button>
       </form>
       <p id="lockError" class="lock-error hidden"></p>
@@ -224,7 +234,7 @@
           <div class="setting-hint">Follow system (default), or force dark.</div>
         </div>
       </div>
-      <p class="modal-error">A backup exports an encrypted file — it is useless without your master password.</p>
+      <p class="modal-error">A backup exports an encrypted file — it is useless without your passcode.</p>
 
       <div class="settings-section">
         <h3>Google backup</h3>
@@ -239,7 +249,7 @@
         <div class="setting-row">
           <div class="setting-grow">
             <div class="setting-label">Backup</div>
-            <div class="setting-hint">Uploads the encrypted vault to your Google Drive — encrypted with your master password, so Google can't read it.</div>
+            <div class="setting-hint">Uploads the encrypted vault to your Google Drive — encrypted with your passcode, so Google can't read it.</div>
           </div>
           <button id="gdriveBackup" class="btn">Back up now</button>
           <button id="gdriveRestore" class="btn">Restore</button>

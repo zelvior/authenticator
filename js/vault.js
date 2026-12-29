@@ -10,23 +10,23 @@ export function vaultExists() {
   return localStorage.getItem(STORAGE_KEY) !== null;
 }
 
-/** Create a brand-new encrypted vault with the given master password. */
-export async function createVault(password, accounts = []) {
-  const blob = await encryptJSON(password, { version: 1, accounts });
+/** Create a brand-new encrypted vault with the given 4-digit passcode. */
+export async function createVault(passcode, accounts = []) {
+  const blob = await encryptJSON(passcode, { version: 1, accounts });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
   return blob;
 }
 
-/** Attempt to unlock. Throws on wrong password. */
-export async function unlockVault(password) {
+/** Attempt to unlock. Throws on wrong passcode. */
+export async function unlockVault(passcode) {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) throw new Error('No vault exists');
-  return decryptJSON(password, JSON.parse(raw));
+  return decryptJSON(passcode, JSON.parse(raw));
 }
 
 /** Re-encrypt and persist the current accounts. */
-export async function saveVault(password, accounts) {
-  const blob = await encryptJSON(password, { version: 1, accounts });
+export async function saveVault(passcode, accounts) {
+  const blob = await encryptJSON(passcode, { version: 1, accounts });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
   return blob;
 }
@@ -37,9 +37,9 @@ export function getVaultBlob() {
   return raw ? JSON.parse(raw) : null;
 }
 
-/** Import a backup blob (must match the current password). */
-export async function importVaultBlob(password, blob) {
-  const data = await decryptJSON(password, blob); // throws if password wrong
+/** Import a backup blob (must match the current passcode). */
+export async function importVaultBlob(passcode, blob) {
+  const data = await decryptJSON(passcode, blob); // throws if passcode wrong
   localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
   return data;
 }

@@ -1,10 +1,12 @@
 /**
  * Vault cryptography — Web Crypto API only.
- * The master password is never stored; a PBKDF2-derived AES-GCM key
- * encrypts the entire vault blob.
+ * The 4-digit passcode is never stored; a PBKDF2-derived AES-GCM key
+ * encrypts the entire vault blob. Because a passcode has only 10,000
+ * possible values, the PBKDF2 work factor is deliberately high to make
+ * offline brute-forcing the stored blob impractical.
  */
 
-const PBKDF2_ITERATIONS = 150_000;
+const PBKDF2_ITERATIONS = 600_000;
 
 export function randomBytes(n) {
   return crypto.getRandomValues(new Uint8Array(n));
@@ -23,9 +25,9 @@ export function fromBase64(b64) {
   return out;
 }
 
-/** Derive the AES-GCM key for a password + salt (exposed for the session key). */
-export async function deriveKey(password, saltBytes) {
-  const enc = new TextEncoder().encode(password);
+/** Derive the AES-GCM key for a passcode + salt (exposed for the session key). */
+export async function deriveKey(passcode, saltBytes) {
+  const enc = new TextEncoder().encode(passcode);
   const baseKey = await crypto.subtle.importKey('raw', enc, 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
@@ -39,10 +41,10 @@ export async function deriveKey(password, saltBytes) {
 /**
  * Encrypt an object. Returns { salt, iv, data } as base64 strings.
  */
-export async function encryptJSON(password, obj) {
+export async function encryptJSON(passcode, obj) {
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(passcode, salt);
   const plaintext = new TextEncoder().encode(JSON.stringify(obj));
   const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
   return {
@@ -53,11 +55,11 @@ export async function encryptJSON(password, obj) {
 }
 
 /**
- * Decrypt a { salt, iv, data } blob. Throws on wrong password
+ * Decrypt a { salt, iv, data } blob. Throws on wrong passcode
  * (AES-GCM authentication tag check fails).
  */
-export async function decryptJSON(password, blob) {
-  const key = await deriveKey(password, fromBase64(blob.salt));
+export async function decryptJSON(passcode, blob) {
+  const key = await deriveKey(passcode, fromBase64(blob.salt));
   const plaintext = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: fromBase64(blob.iv) },
     key,
@@ -66,7 +68,12 @@ export async function decryptJSON(password, blob) {
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
-/** A deliberate delay to slow down brute-force attempts on the lock screen. */
+/**
+ * Escalating lockout delay to resist brute-force attempts on the lock
+ * screen. With only 10,000 possible passcodes, wrong attempts must be
+ * throttled hard.
+ */
 export function slowDown(attempt) {
-  return new Promise((resolve) => setTimeout(resolve, 400 + attempt * 300));
+  const seconds = Math.min(60, 1 * attempt * attempt + 1);
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 }
