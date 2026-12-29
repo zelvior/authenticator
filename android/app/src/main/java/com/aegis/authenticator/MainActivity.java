@@ -2,11 +2,7 @@ package com.aegis.authenticator;
 
 import android.annotation.SuppressLint;
 import android.content.res.AssetManager;
-import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
-import android.webkit.ConsoleMessage;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -33,7 +29,6 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends android.app.Activity {
 
     private static final String ASSETS_PATH = "/assets/";
-    private static final String TAG = "Aegis";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -52,16 +47,6 @@ public class MainActivity extends android.app.Activity {
             }
         });
 
-        // Forward browser console output to logcat so JS errors are visible
-        // during debugging instead of failing silently on a blank screen.
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onConsoleMessage(ConsoleMessage message) {
-                Log.i(TAG, "console: " + message.message() + " @ " + message.lineNumber());
-                return true;
-            }
-        });
-
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setAllowFileAccess(false);
@@ -76,6 +61,10 @@ public class MainActivity extends android.app.Activity {
      * AssetsPathHandler relies on MimeTypeMap, which can return the wrong type
      * for .js on some devices — breaking ES module execution and leaving a
      * blank white screen. We map each extension explicitly.
+     *
+     * <p>The loader strips the registered prefix (/assets/) before calling
+     * {@link #handle(String)}, so {@code path} here is the asset path relative
+     * to the assets/ folder (e.g. "index.html", "js/main.js").
      */
     private static class AssetsHandler implements WebViewAssetLoader.PathHandler {
         private final AssetManager assets;
@@ -85,14 +74,9 @@ public class MainActivity extends android.app.Activity {
         }
 
         @Override
-        public WebResourceResponse shouldInterceptRequest(Uri uri) {
-            String path = uri.getPath();
-            if (path == null || !path.startsWith(ASSETS_PATH)) {
-                return null;
-            }
-            String assetPath = path.substring(ASSETS_PATH.length());
+        public WebResourceResponse handle(String path) {
             try {
-                return new WebResourceResponse(mimeType(assetPath), "UTF-8", assets.open(assetPath));
+                return new WebResourceResponse(mimeType(path), "UTF-8", assets.open(path));
             } catch (Exception e) {
                 return null;
             }
