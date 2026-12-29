@@ -2,7 +2,6 @@ package com.aegis.authenticator;
 
 import android.annotation.SuppressLint;
 import android.content.res.AssetManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -62,6 +61,10 @@ public class MainActivity extends android.app.Activity {
      * AssetsPathHandler relies on MimeTypeMap, which can return the wrong type
      * for .js on some devices — breaking ES module execution and leaving a
      * blank white screen. We map each extension explicitly.
+     *
+     * <p>The loader strips the registered prefix (/assets/) before calling
+     * {@link #handle(String)}, so {@code path} here is the asset path relative
+     * to the assets/ folder (e.g. "index.html", "js/main.js").
      */
     private static class AssetsHandler implements WebViewAssetLoader.PathHandler {
         private final AssetManager assets;
@@ -71,14 +74,9 @@ public class MainActivity extends android.app.Activity {
         }
 
         @Override
-        public WebResourceResponse shouldInterceptRequest(Uri uri) {
-            String path = uri.getPath();
-            if (path == null || !path.startsWith(ASSETS_PATH)) {
-                return null;
-            }
-            String assetPath = path.substring(ASSETS_PATH.length());
+        public WebResourceResponse handle(String path) {
             try {
-                return new WebResourceResponse(mimeType(assetPath), "UTF-8", assets.open(assetPath));
+                return new WebResourceResponse(mimeType(path), "UTF-8", assets.open(path));
             } catch (Exception e) {
                 return null;
             }
