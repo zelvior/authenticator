@@ -6,17 +6,32 @@ android {
     namespace 'com.aegis.authenticator'
     compileSdk 35
 
+    // Release signing. The keystore is committed to this repo by design so CI
+    // builds produce installable, consistently-signed APKs on every push.
+    // Trade-off: anyone with repo access can forge an APK signed as Aegis.
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword 'gZry0HwjErt2JxYtabmuwBWGUxFrlCqV'
+            keyAlias 'aegis'
+            keyPassword 'gZry0HwjErt2JxYtabmuwBWGUxFrlCqV'
+        }
+    }
+
     defaultConfig {
         applicationId "com.aegis.authenticator"
         // Oldest supported Android (5.0, API 21) through the latest (15, API 35)
         minSdk 21
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        // Version code/name come from the CI workflow (-P properties) so each
+        // release builds a strictly newer versionCode.
+        versionCode (findProperty('versionCode') ?: 1) as int
+        versionName (findProperty('versionName') ?: '1.0.0') as String
     }
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
