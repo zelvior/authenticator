@@ -7,7 +7,9 @@
     "test": "node test/totp.test.mjs",
     "start": "python3 -m http.server 4173",
     "test:vault": "node test/vault.test.mjs",
-    "screenshot": "node screenshot.mjs"
+    "screenshot": "node screenshot.mjs",
+    "test:import": "node test/import.test.mjs",
+    "test:google": "node test/google.test.mjs"
   },
   "repository": {
     "type": "git",

@@ -7,6 +7,8 @@ import { generateTOTP, secondsLeft, parseOtpAuthUri, buildOtpAuthUri, base32Deco
 import * as vault from './vault.js';
 import { slowDown, deriveKey, fromBase64 } from './crypto.js';
 import { icon } from './icons.js';
+import { parseImportText } from './import.js';
+import * as gdrive from './google.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -19,6 +21,13 @@ const state = {
   autoLock: localStorage.getItem('aauth.autoLock') === '1',
   theme: localStorage.getItem('aauth.theme') || 'auto',
   scanner: null,
+  gdrive: {
+    clientId: localStorage.getItem('aauth.gdrive.clientId') || '',
+    refreshToken: localStorage.getItem('aauth.gdrive.refreshToken') || '',
+    email: localStorage.getItem('aauth.gdrive.email') || '',
+    accessToken: '',
+    expiresAt: 0,
+  },
 };
 
 /* =====================================================================
@@ -28,6 +37,9 @@ export async function initApp() {
   applyTheme();
   wireStaticEvents();
   wireSettings();
+
+  // Process a Google OAuth redirect if we just came back from sign-in
+  await handleOAuthCallback();
 
   if (vault.vaultExists()) {
     showLockScreen(false);
@@ -88,11 +100,13 @@ function wireStaticEvents() {
     const action = e.target.dataset.action;
     if (action === 'export') exportBackup();
     if (action === 'import') $('#fileInput').click();
+    if (action === 'importCodes') $('#importInput').click();
     if (action === 'settings') openSettings();
     if (action === 'lock') doLock();
   });
 
   document.getElementById('fileInput').addEventListener('change', handleImportFile);
+  document.getElementById('importInput').addEventListener('change', handleImportCodesFile);
 
   document.querySelectorAll('[data-close]').forEach((el) =>
     el.addEventListener('click', () => closeModal(el.dataset.close))
@@ -561,11 +575,166 @@ async function handleImportFile(e) {
   }
 }
 
+/** Import accounts from another authenticator's export file. */
+async function handleImportCodesFile(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const { accounts, skipped } = parseImportText(text);
+    if (accounts.length === 0) {
+      toast('No valid accounts found in that file');
+      return;
+    }
+    const existing = new Set(state.accounts.map((a) => `${a.issuer}|${a.account}`));
+    const fresh = accounts.filter((a) => !existing.has(`${a.issuer}|${a.account}`));
+    if (fresh.length === 0) {
+      toast('All accounts are already in the vault');
+      return;
+    }
+    const note = skipped ? ` (${skipped} invalid line(s) skipped)` : '';
+    if (!confirm(`Import ${fresh.length} account(s) from ${file.name}${note}?`)) return;
+    state.accounts.push(...fresh);
+    await persist();
+    renderAccounts();
+    toast(`Imported ${fresh.length} account(s)`);
+  } catch (err) {
+    toast('Import failed — unreadable or unsupported file');
+  }
+}
+
+/* =====================================================================
+ * Google backup (OAuth PKCE + Drive)
+ * ===================================================================== */
+function saveGdriveState() {
+  localStorage.setItem('aauth.gdrive.clientId', state.gdrive.clientId);
+  localStorage.setItem('aauth.gdrive.refreshToken', state.gdrive.refreshToken);
+  localStorage.setItem('aauth.gdrive.email', state.gdrive.email);
+}
+
+function clearGdriveState() {
+  localStorage.removeItem('aauth.gdrive.clientId');
+  localStorage.removeItem('aauth.gdrive.refreshToken');
+  localStorage.removeItem('aauth.gdrive.email');
+  state.gdrive.clientId = '';
+  state.gdrive.refreshToken = '';
+  state.gdrive.email = '';
+  state.gdrive.accessToken = '';
+  state.gdrive.expiresAt = 0;
+}
+
+async function getGdriveAccessToken() {
+  if (state.gdrive.accessToken && Date.now() < state.gdrive.expiresAt) {
+    return state.gdrive.accessToken;
+  }
+  if (!state.gdrive.refreshToken) throw new Error('Not connected to Google');
+  const tokens = await gdrive.refreshAccessToken(state.gdrive.refreshToken, state.gdrive.clientId);
+  state.gdrive.accessToken = tokens.access_token;
+  state.gdrive.expiresAt = Date.now() + (tokens.expires_in - 60) * 1000;
+  if (tokens.refresh_token) {
+    state.gdrive.refreshToken = tokens.refresh_token;
+    saveGdriveState();
+  }
+  return state.gdrive.accessToken;
+}
+
+function renderGdriveStatus() {
+  const connected = !!state.gdrive.email;
+  $('#gdriveStatus').textContent = connected ? `Connected as ${state.gdrive.email}` : 'Not connected';
+  $('#gdriveConnect').classList.toggle('hidden', connected);
+  $('#gdriveDisconnect').classList.toggle('hidden', !connected);
+  $('#gdriveClientId').value = state.gdrive.clientId;
+}
+
+async function connectGoogle() {
+  let clientId = $('#gdriveClientId').value.trim();
+  if (!clientId) {
+    clientId = prompt('Paste your Google OAuth Client ID (from Google Cloud Console):');
+    if (!clientId) return;
+    clientId = clientId.trim();
+    $('#gdriveClientId').value = clientId;
+  }
+  state.gdrive.clientId = clientId;
+  saveGdriveState();
+
+  const { verifier, challenge } = await gdrive.buildPkcePair();
+  const stateParam = crypto.randomUUID();
+  sessionStorage.setItem('aauth.oauth_state', stateParam);
+  sessionStorage.setItem('aauth.oauth_verifier', verifier);
+  const url = gdrive.buildAuthUrl(clientId, { challenge, state: stateParam });
+  window.location.href = url;
+}
+
+/** Handle the OAuth redirect (?code=...) when Google sends the user back. */
+async function handleOAuthCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const stateParam = params.get('state');
+  if (!code) return;
+  if (!stateParam || stateParam !== sessionStorage.getItem('aauth.oauth_state')) {
+    sessionStorage.removeItem('aauth.oauth_state');
+    sessionStorage.removeItem('aauth.oauth_verifier');
+    return;
+  }
+  const verifier = sessionStorage.getItem('aauth.oauth_verifier');
+  sessionStorage.removeItem('aauth.oauth_state');
+  sessionStorage.removeItem('aauth.oauth_verifier');
+  try {
+    const tokens = await gdrive.exchangeCode(code, verifier, state.gdrive.clientId);
+    state.gdrive.refreshToken = tokens.refresh_token || state.gdrive.refreshToken;
+    state.gdrive.accessToken = tokens.access_token;
+    state.gdrive.expiresAt = Date.now() + (tokens.expires_in - 60) * 1000;
+    state.gdrive.email = await gdrive.getUserEmail(tokens.access_token);
+    saveGdriveState();
+    toast(`Connected to ${state.gdrive.email}`);
+  } catch (err) {
+    toast('Google sign-in failed — try connecting again');
+  }
+  // Clean the code out of the address bar
+  history.replaceState(null, '', window.location.pathname);
+}
+
+async function backupToGoogle() {
+  try {
+    const token = await getGdriveAccessToken();
+    const blob = vault.getVaultBlob();
+    await gdrive.backupToDrive(token, JSON.stringify(blob));
+    toast('Vault backed up to Google Drive');
+  } catch (err) {
+    toast(`Backup failed: ${err.message}`);
+  }
+}
+
+async function restoreFromGoogle() {
+  try {
+    const token = await getGdriveAccessToken();
+    const text = await gdrive.restoreFromDrive(token);
+    const parsed = JSON.parse(text);
+    const backupBlob = parsed.vault ?? parsed;
+    const password = prompt('Enter your master password to restore the backup:');
+    if (!password) return;
+    const data = await vault.importVaultBlob(password, backupBlob);
+    await enterVault(password, data.accounts ?? []);
+    toast('Vault restored from Google Drive');
+  } catch (err) {
+    toast(`Restore failed: ${err.message}`);
+  }
+}
+
+function disconnectGoogle() {
+  if (!confirm('Disconnect the Google account? Your Drive backup stays there, untouched.')) return;
+  clearGdriveState();
+  renderGdriveStatus();
+  toast('Google account disconnected');
+}
+
 /* =====================================================================
  * Settings
  * ===================================================================== */
 function openSettings() {
   $('#autoLockToggle').checked = state.autoLock;
+  renderGdriveStatus();
   $('#settingsModal').classList.remove('hidden');
 }
 
@@ -579,6 +748,14 @@ function wireSettings() {
     localStorage.setItem('aauth.theme', state.theme);
     applyTheme();
   });
+  $('#gdriveClientId').addEventListener('change', (e) => {
+    state.gdrive.clientId = e.target.value.trim();
+    if (state.gdrive.clientId) saveGdriveState();
+  });
+  $('#gdriveConnect').addEventListener('click', connectGoogle);
+  $('#gdriveDisconnect').addEventListener('click', disconnectGoogle);
+  $('#gdriveBackup').addEventListener('click', backupToGoogle);
+  $('#gdriveRestore').addEventListener('click', restoreFromGoogle);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.unlocked && state.autoLock) doLock();
   });

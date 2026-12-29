@@ -1,26 +1,47 @@
 # Aegis Authenticator
 
-![Aegis Authenticator](logo.png)
-
 A privacy-first, encrypted TOTP authenticator — a Google Authenticator alternative with stronger security guarantees.
+
+**Size:** the entire app is a static, dependency-free web app — **~131 KB raw / ~34 KB gzip** total payload, versus Google Authenticator's ~8 MB install. That is roughly **70x smaller**, with no app runtime, no account system, and no tracking.
 
 ## Why it's better than Google Authenticator
 
 | Feature | Google Authenticator | Aegis |
 |---|---|---|
-| Secrets at rest | Stored in plaintext on device | **AES-GCM encrypted**, key derived from your master password (PBKDF2, 150k iterations) |
-| Backups | Transfer via Google account only | **Encrypted backup files** — export/import on any device, no account needed |
-| Sync / multi-device | Google account | Encrypted backup files (the backup is useless without the master password) |
-| Backend / tracking | Google account, cloud sync | **Zero backend, zero network calls** — everything runs client-side |
-| Configurability | Fixed | Digits (6/8), period, SHA-1/256/512 per account |
-| Enrollment | QR scan | QR scan, manual Base32 entry, `otpauth://` URI paste |
+| **Secrets at rest** | Stored in plaintext on device | **AES-GCM encrypted**, key derived from your master password (PBKDF2, 150k iterations) |
+| **Backups** | Transfer via Google account only | **Encrypted backup files** + **Google Drive backup** via the user's own Google account |
+| **Sync / multi-device** | Google account | Connect your Google account — the encrypted vault lives in your Drive, so codes survive app deletion or a lost device |
+| **Import** | None | **Import codes from other authenticators** (Google Authenticator, Bitwarden, FreeOTP, CSV, `otpauth://` URIs) |
+| **Backend / tracking** | Google account, cloud sync | **Zero backend** — OAuth (PKCE) and Drive calls go straight from the browser to Google, user-initiated only |
+| **Configurability** | Fixed | Digits (6/8), period, SHA-1/256/512 per account |
+| **Enrollment** | QR scan | QR scan, manual Base32 entry, `otpauth://` URI paste |
+
+## Google account backup
+
+Users can connect their Google account so their codes are never lost — even after deleting the app or losing the device:
+
+- **Connect** in Settings → Google backup. Paste an **OAuth Client ID** from Google Cloud Console (create an OAuth client of type *Web application*, and register this app's exact URL as an authorized redirect URI — e.g. `http://localhost:4173/` for local use, or `https://appassets.androidplatform.net/` inside the APK).
+- Sign-in uses **OAuth 2.0 with PKCE** (public client, no secret) and the `drive.file` scope, so the app only sees files it created itself.
+- **Back up now** uploads the encrypted vault to a single `aegis-backup.json` in the app's Google Drive folder. **Restore** downloads it and unlocks it with the master password.
+- The blob is encrypted with AES-GCM under the master password — Google cannot read the secrets.
+
+## Import from other authenticators
+
+Menu → **Import codes** accepts export files from:
+
+- **Google Authenticator** (`Label,SECRET` text export)
+- **Bitwarden / FreeOTP / 1Password-style JSON** exports
+- **CSV** (`name,issuer,secret`)
+- **`otpauth://` URI** lists
+
+Invalid lines are skipped, and duplicates (issuer + account) are ignored.
 
 ## Security model
 
 - Your master password is **never stored or transmitted**. It only exists in memory while the vault is unlocked.
 - The vault in `localStorage` is an encrypted blob: `PBKDF2(password, salt, 150000)` -> AES-256-GCM. The wrong password fails the GCM authentication tag check.
-- Exported backups are the same encrypted blob — safe to store anywhere, useless without the password.
-- **Trade-off:** if you forget your master password, your secrets cannot be recovered (by design). Keep a backup file somewhere safe; it is only useful *with* the password.
+- Backups (file or Drive) are the same encrypted blob — safe to store anywhere, useless without the password.
+- **Trade-off:** if you forget your master password, your secrets cannot be recovered (by design). Keep a backup somewhere safe; it is only useful *with* the password.
 
 ## Run it
 
@@ -28,6 +49,8 @@ A privacy-first, encrypted TOTP authenticator — a Google Authenticator alterna
 npm start          # serves on http://localhost:4173
 npm test           # TOTP engine: RFC 6238 vectors + Base32 vectors
 npm run test:vault # encrypted vault create/unlock/backup round-trips
+npm run test:import # import parser: other-authenticator export formats
+npm run test:google  # PKCE/OAuth URL building
 npm run screenshot # render live screenshots in headless Chromium
 ```
 
@@ -36,9 +59,9 @@ Requires a secure context (`localhost` or HTTPS) for the Web Crypto API.
 ## Footprint
 
 The entire app is static, dependency-free HTML/CSS/JS (the QR generator is vendored
-locally, so there are no CDN requests). Total payload: **~114 KB raw / ~29 KB gzip**
+locally, so there are no CDN requests). Total payload: **~131 KB raw / ~34 KB gzip**
 versus Google Authenticator's ~8 MB install — roughly 70x smaller, with no app
-runtime, no account system, and no network calls at all.
+runtime and no account system.
 
 ## Live renders
 
@@ -56,6 +79,8 @@ js/totp.js          RFC 6238 TOTP + RFC 4648 Base32 + otpauth URI parsing
 js/crypto.js        PBKDF2 key derivation, AES-GCM encrypt/decrypt (Web Crypto)
 js/vault.js         Encrypted vault persistence (localStorage)
 js/ui.js            Lock screen, live codes, scanning, backups, settings
+js/google.js        Google Sign-In (PKCE) + Drive backup/restore
+js/import.js        Import parser for other authenticators' export formats
 js/icons.js         Inline SVG icon set (no emoji anywhere in the UI)
 js/main.js          Entry point
 vendor/qrcode.js    Vendored QR code generator (offline, no CDN)
