@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aegis Authenticator</title>
   <meta name="description" content="Encrypted, offline, privacy-first TOTP authenticator." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z' fill='%234f6ef7'/></svg>" />
+  <link rel="icon" href="logo.png" type="image/png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -13,10 +13,7 @@
   <div id="lockScreen" class="lock-screen hidden">
     <div class="lock-card">
       <div class="lock-logo" aria-hidden="true">
-        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
+        <img src="logo.png" alt="Aegis" class="logo-img" />
       </div>
       <h1>Aegis Authenticator</h1>
       <p id="lockSubtitle" class="lock-subtitle">Your vault is encrypted with a key derived from your master password.</p>
@@ -37,10 +34,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <span class="app-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
-            <path d="M9 12l2 2 4-4"/>
-          </svg>
+          <img src="logo.png" alt="Aegis" class="logo-img" />
         </span>
         <span class="app-name">Aegis</span>
         <span class="encryption-badge" title="All secrets are encrypted with AES-GCM before storage">
@@ -89,10 +83,7 @@
     <main class="content">
       <div id="emptyState" class="empty-state hidden">
         <div class="empty-logo" aria-hidden="true">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
-            <path d="M9 12l2 2 4-4"/>
-          </svg>
+          <img src="logo.png" alt="Aegis" class="logo-img" />
         </div>
         <h2>No accounts yet</h2>
         <p>Add a TOTP account by scanning a QR code, entering a secret manually, or pasting an <code>otpauth://</code> link.</p>

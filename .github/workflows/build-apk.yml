@@ -48,7 +48,7 @@ jobs:
       - name: Bundle web app into APK assets
         run: |
           mkdir -p android/app/src/main/assets
-          cp -r index.html css js vendor android/app/src/main/assets/
+          cp -r index.html logo.png css js vendor android/app/src/main/assets/
           ls android/app/src/main/assets
 
       - name: Determine release version

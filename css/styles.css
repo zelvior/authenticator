@@ -43,6 +43,12 @@ body {
 
 .hidden { display: none !important; }
 
+/* Logo image sizing (replaces inline SVG marks) */
+.logo-img { display: block; }
+.lock-logo .logo-img { width: 52px; height: 52px; }
+.app-logo .logo-img { width: 22px; height: 22px; }
+.empty-logo .logo-img { width: 44px; height: 44px; }
+
 /* ===== Buttons & inputs ===== */
 .btn {
   border: 1px solid var(--border);

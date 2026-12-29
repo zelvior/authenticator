@@ -1,5 +1,7 @@
 # Aegis Authenticator
 
+![Aegis Authenticator](logo.png)
+
 A privacy-first, encrypted TOTP authenticator — a Google Authenticator alternative with stronger security guarantees.
 
 ## Why it's better than Google Authenticator
