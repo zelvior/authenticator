@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:gravity="center">
+
+    <EditText
+        android:id="@+id/passcodeInput"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:gravity="center"
+        android:hint="• • • •"
+        android:inputType="numberPassword"
+        android:maxLength="4"
+        android:textSize="28sp"
+        android:background="@drawable/bg_digit"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/text"
+        android:textColorHint="@color/text_dim"
+        android:textCursorDrawable="@null" />
+</LinearLayout>
