@@ -2,7 +2,7 @@
 
 A privacy-first, encrypted TOTP authenticator — a Google Authenticator alternative with stronger security guarantees.
 
-**Size:** the entire app is a static, dependency-free web app — **~131 KB raw / ~34 KB gzip** total payload, versus Google Authenticator's ~8 MB install. That is roughly **70x smaller**, with no app runtime, no account system, and no tracking.
+**APK size:** **~1.1 MB** versus Google Authenticator's **~8 MB** APK — roughly **7x smaller**, and universal (one file for both armeabi-v7a and arm64-v8a). The web app it wraps is just **~131 KB raw / ~34 KB gzip**, with no backend and no tracking.
 
 ## Why it's better than Google Authenticator
 
@@ -58,10 +58,13 @@ Requires a secure context (`localhost` or HTTPS) for the Web Crypto API.
 
 ## Footprint
 
-The entire app is static, dependency-free HTML/CSS/JS (the QR generator is vendored
-locally, so there are no CDN requests). Total payload: **~131 KB raw / ~34 KB gzip**
-versus Google Authenticator's ~8 MB install — roughly 70x smaller, with no app
-runtime and no account system.
+**APK comparison:** `aegis-authenticator-<version>-universal.apk` is **~1.1 MB**,
+versus Google Authenticator's **~8 MB** APK — roughly **7x smaller**. The APK is
+universal: a single file that installs on armeabi-v7a and arm64-v8a.
+
+The web app it wraps is static, dependency-free HTML/CSS/JS (the QR generator is
+vendored locally, so there are no CDN requests) — **~131 KB raw / ~34 KB gzip**
+total payload, with no app runtime and no account system.
 
 ## Live renders
 
