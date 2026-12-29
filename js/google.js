@@ -15,6 +15,20 @@ const USERINFO_URL = 'https://www.googleapis.com/oauth2/v2/userinfo';
 export const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file';
 export const BACKUP_FILENAME = 'aegis-backup.json';
 
+/**
+ * OAuth Client ID — set once by the developer, baked into the app so the
+ * end user gets one-click connect (no pasting). Create a "Web application"
+ * OAuth client in Google Cloud Console and register BOTH redirect URIs:
+ *   http://localhost:4173/                        (web app)
+ *   https://appassets.androidplatform.net/         (inside the APK)
+ * Then replace the placeholder below.
+ */
+export const CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+
+/** True when the app still ships with the unconfigured placeholder. */
+export const clientIdConfigured = (id = CLIENT_ID) =>
+  typeof id === 'string' && id.startsWith('YOUR_CLIENT_ID') === false;
+
 /** The exact redirect URI the user must register in their OAuth client. */
 export function redirectUri(location = window.location) {
   return location.origin + location.pathname;

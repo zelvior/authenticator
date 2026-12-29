@@ -18,12 +18,13 @@ A privacy-first, encrypted TOTP authenticator — a Google Authenticator alterna
 
 ## Google account backup
 
-Users can connect their Google account so their codes are never lost — even after deleting the app or losing the device:
+**One-click connect** — no client IDs to paste, no setup screens:
 
-- **Connect** in Settings → Google backup. Paste an **OAuth Client ID** from Google Cloud Console (create an OAuth client of type *Web application*, and register this app's exact URL as an authorized redirect URI — e.g. `http://localhost:4173/` for local use, or `https://appassets.androidplatform.net/` inside the APK).
-- Sign-in uses **OAuth 2.0 with PKCE** (public client, no secret) and the `drive.file` scope, so the app only sees files it created itself.
-- **Back up now** uploads the encrypted vault to a single `aegis-backup.json` in the app's Google Drive folder. **Restore** downloads it and unlocks it with the master password.
+- Open **Settings → Google backup** and tap **Connect**. You'll be taken to Google's sign-in, pick your account, and you're done.
+- The encrypted vault is uploaded to your Google Drive under a single `aegis-backup.json` file, so your codes survive app deletion or a lost device. **Restore** pulls it back down and unlocks it with your master password.
 - The blob is encrypted with AES-GCM under the master password — Google cannot read the secrets.
+
+**For the developer (one-time setup):** create a *Web application* OAuth client in Google Cloud Console, register **both** redirect URIs (`http://localhost:4173/` for the web app, `https://appassets.androidplatform.net/` for the APK), then paste the Client ID into `CLIENT_ID` in `js/google.js` and rebuild. The app then ships with one-click connect for every user.
 
 ## Import from other authenticators
 
