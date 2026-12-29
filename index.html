@@ -63,6 +63,10 @@
               <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M4 20h16"/></svg>
               Import backup
             </button>
+            <button data-action="importCodes">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 16v4"/><path d="M10 18l-2 2 2 2"/></svg>
+              Import codes
+            </button>
             <button data-action="settings">
               <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M14 17h6"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>
               Settings
@@ -86,7 +90,7 @@
           <img src="logo.png" alt="Aegis" class="logo-img" />
         </div>
         <h2>No accounts yet</h2>
-        <p>Add a TOTP account by scanning a QR code, entering a secret manually, or pasting an <code>otpauth://</code> link.</p>
+        <p>Add a TOTP account by scanning a QR code, entering a secret manually, or pasting an <code>otpauth://</code> link — or import your existing codes from another authenticator via the menu.</p>
         <button class="btn btn-primary" onclick="document.getElementById('addBtn').click()">Add your first account</button>
       </div>
       <div id="accountGrid" class="account-grid"></div>
@@ -221,10 +225,38 @@
         </div>
       </div>
       <p class="modal-error">A backup exports an encrypted file — it is useless without your master password.</p>
+
+      <div class="settings-section">
+        <h3>Google backup</h3>
+        <div class="setting-row">
+          <div class="setting-grow">
+            <div class="setting-label">Google account</div>
+            <div class="setting-hint" id="gdriveStatus">Not connected</div>
+          </div>
+          <button id="gdriveConnect" class="btn btn-primary">Connect</button>
+          <button id="gdriveDisconnect" class="btn hidden">Disconnect</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-grow">
+            <div class="setting-label">OAuth Client ID</div>
+            <div class="setting-hint">From Google Cloud Console. Register this app's exact URL as an authorized redirect URI.</div>
+            <input id="gdriveClientId" type="text" placeholder="xxxxxxxxxx.apps.googleusercontent.com" spellcheck="false" />
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-grow">
+            <div class="setting-label">Backup</div>
+            <div class="setting-hint">Uploads the encrypted vault to your Google Drive — encrypted with your master password, so Google can't read it.</div>
+          </div>
+          <button id="gdriveBackup" class="btn">Back up now</button>
+          <button id="gdriveRestore" class="btn">Restore</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <input id="fileInput" type="file" accept=".json,application/json" class="hidden" />
+  <input id="importInput" type="file" accept=".txt,.csv,.json,text/plain,application/json" class="hidden" />
   <div id="toast" class="toast hidden"></div>
 
   <script src="vendor/qrcode.js"></script>
