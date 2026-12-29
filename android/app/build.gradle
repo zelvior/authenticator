@@ -40,10 +40,21 @@ android {
     // Universal APK: AGP's default (no ABI splits) produces a single APK that
     // installs on every ABI. The app ships no native libraries, so this APK
     // runs on armeabi-v7a (32-bit ARM), arm64-v8a (64-bit ARM), x86 and x86_64.
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {
-    // WebViewAssetLoader: serves the web app over a virtual https origin so
-    // ES modules and the Web Crypto API work from an offline APK (API 21+).
-    implementation 'androidx.webkit:webkit:1.11.0'
+    // QR scanning (camera) + QR encoding (for otpauth URIs in the detail view).
+    implementation 'com.journeyapps:zxing-android-embedded:3.1.1'
+    // Material components for dialogs, toggles, and theming.
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Unit tests for the pure logic (TOTP, vault crypto, import parsing).
+    testImplementation 'junit:junit:4.13.2'
 }

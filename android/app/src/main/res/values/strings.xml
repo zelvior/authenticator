@@ -1,4 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Aegis Authenticator</string>
+
+    <!-- Lock screen -->
+    <string name="lock_subtitle_create">No vault exists yet. Choose a 4-digit passcode — it encrypts every secret and cannot be recovered if forgotten.</string>
+    <string name="lock_subtitle_unlock">Your vault is encrypted with a key derived from your 4-digit passcode.</string>
+    <string name="lock_create">Create vault</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_creating">Creating…</string>
+    <string name="lock_unlocking">Unlocking…</string>
+    <string name="lock_error_short">Enter a 4-digit passcode.</string>
+    <string name="lock_error_confirm">Enter a 4-digit passcode to confirm.</string>
+    <string name="lock_error_mismatch">Passcodes do not match.</string>
+    <string name="lock_error_wrong">Wrong passcode.</string>
+    <string name="lock_error_create">Could not create vault. Please try again.</string>
+    <string name="lock_delete_vault">Delete vault</string>
+    <string name="lock_delete_confirm">Delete this vault permanently? All accounts will be lost. This cannot be undone.</string>
+
+    <!-- App -->
+    <string name="search_hint">Search accounts</string>
+    <string name="empty_state">No accounts yet. Tap + to add one.</string>
+    <string name="add">Add</string>
+    <string name="encrypted_badge">Encrypted</string>
+    <string name="copy_code">Copy code</string>
+    <string name="code_copied">Code copied</string>
+    <string name="vault_locked">Vault locked</string>
+
+    <!-- Dialogs -->
+    <string name="tab_scan">Scan</string>
+    <string name="tab_manual">Manual</string>
+    <string name="tab_uri">URI</string>
+    <string name="manual_name">Account name</string>
+    <string name="manual_issuer">Issuer</string>
+    <string name="manual_secret">Secret (Base32)</string>
+    <string name="manual_algorithm">Algorithm</string>
+    <string name="manual_digits">Digits</string>
+    <string name="manual_period">Period (seconds)</string>
+    <string name="generate_secret">Generate</string>
+    <string name="scan_start">Start camera</string>
+    <string name="scan_stop">Stop</string>
+    <string name="scan_hint">Point the camera at a QR code</string>
+    <string name="uri_hint">Paste an otpauth:// URI</string>
+    <string name="confirm_add">Add account</string>
+    <string name="cancel">Cancel</string>
+    <string name="detail_title">Account</string>
+    <string name="detail_issuer">Issuer</string>
+    <string name="detail_secret">Secret</string>
+    <string name="detail_algorithm">Algorithm</string>
+    <string name="reveal">Reveal</string>
+    <string name="hide">Hide</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_account_confirm">Delete this account?</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="theme">Dark mode</string>
+    <string name="auto_lock">Auto-lock on screen off</string>
+    <string name="google_backup">Google backup</string>
+    <string name="gdrive_connect">Connect</string>
+    <string name="gdrive_disconnect">Disconnect</string>
+    <string name="gdrive_backup">Back up now</string>
+    <string name="gdrive_restore">Restore</string>
+    <string name="gdrive_status_not_connected">Not connected</string>
+    <string name="gdrive_not_configured">Google backup is not configured yet — the developer must set the Client ID.</string>
+
+    <!-- Backup -->
+    <string name="backup_title">Backup</string>
+    <string name="backup_description">A backup exports an encrypted file — it is useless without your passcode.</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_import">Import backup</string>
+    <string name="import_codes">Import codes</string>
+
+    <!-- Toasts -->
+    <string name="toast_backup_exported">Backup exported — keep it safe with your passcode</string>
+    <string name="toast_backup_imported">Backup imported</string>
+    <string name="toast_import_failed">Import failed — wrong passcode or invalid backup file</string>
+    <string name="toast_import_passcode_invalid">Import failed — passcode must be 4 digits</string>
+    <string name="toast_restore_failed">Restore failed</string>
+    <string name="toast_vault_backed_up">Vault backed up to Google Drive</string>
+    <string name="toast_backup_failed">Backup failed</string>
+    <string name="toast_accounts_imported">Imported %1$d account(s)</string>
+    <string name="toast_no_accounts_found">No valid accounts found in that file</string>
+    <string name="toast_all_duplicates">All accounts are already in the vault</string>
 </resources>

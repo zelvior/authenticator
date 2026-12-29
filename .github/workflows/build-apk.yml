@@ -45,12 +45,6 @@ jobs:
             "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           echo "SDK installed:"; ls "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
 
-      - name: Bundle web app into APK assets
-        run: |
-          mkdir -p android/app/src/main/assets
-          cp -r index.html logo.png css js vendor android/app/src/main/assets/
-          ls android/app/src/main/assets
-
       - name: Determine release version
         run: |
           if [ -n "${{ github.event.inputs.version }}" ]; then

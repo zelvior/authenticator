@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="40dp"
+            android:src="@drawable/logo"
+            android:contentDescription="@string/app_name" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/app_name"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/text" />
+
+        <TextView
+            android:id="@+id/lockSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:text="@string/lock_subtitle_unlock"
+            android:textSize="13sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/text_dim" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@color/surface"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <LinearLayout
+                    android:id="@+id/passcodeGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:weightSum="4">
+
+                    <EditText
+                        android:id="@+id/digit1"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit2"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit3"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit4"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionDone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/passcodeGroup2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:weightSum="4"
+                    android:visibility="gone">
+
+                    <EditText
+                        android:id="@+id/digit5"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit6"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit7"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionNext" />
+
+                    <EditText
+                        android:id="@+id/digit8"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:inputType="phone"
+                        android:maxLength="1"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/text_dim"
+                        android:background="@drawable/bg_digit"
+                        android:focusable="true"
+                        android:imeOptions="actionDone" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/lockSubmit"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/lock_unlock"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent"
+                    app:cornerRadius="12dp"
+                    xmlns:app="http://schemas.android.com/apk/res-auto" />
+
+                <TextView
+                    android:id="@+id/lockError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textSize="13sp"
+                    android:textColor="@color/danger"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resetVaultBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/lock_delete_vault"
+                    android:textColor="@color/danger"
+                    android:backgroundTint="@color/danger_soft"
+                    android:visibility="gone"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    xmlns:app="http://schemas.android.com/apk/res-auto" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>
