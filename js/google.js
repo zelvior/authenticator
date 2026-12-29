@@ -4,7 +4,7 @@
  * No backend: the browser talks to Google directly. PKCE keeps it a
  * public client (no secret). The `drive.file` scope only sees files the
  * app itself created, and the uploaded vault is encrypted with the user's
- * master password, so Google cannot read the secrets.
+ * passcode, so Google cannot read the secrets.
  */
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';

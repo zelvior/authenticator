@@ -15,12 +15,13 @@ const $ = (sel) => document.querySelector(sel);
 const state = {
   unlocked: false,
   key: null,            // CryptoKey for the current session
-  sessionPassword: '',  // in-memory only, needed to re-encrypt on save
+  sessionPasscode: '',  // in-memory only, needed to re-encrypt on save
   accounts: [],
   search: '',
   autoLock: localStorage.getItem('aauth.autoLock') === '1',
   theme: localStorage.getItem('aauth.theme') || 'auto',
   scanner: null,
+  failedAttempts: 0,
   gdrive: {
     clientId: localStorage.getItem('aauth.gdrive.clientId') || '',
     refreshToken: localStorage.getItem('aauth.gdrive.refreshToken') || '',
@@ -61,22 +62,64 @@ function applyTheme() {
 function showLockScreen(creating) {
   state.unlocked = false;
   state.key = null;
-  state.sessionPassword = '';
+  state.sessionPasscode = '';
   state.accounts = [];
+  state.failedAttempts = 0;
   $('#app').classList.add('hidden');
   $('#lockScreen').classList.remove('hidden');
-  $('#lockPassword2').classList.toggle('hidden', !creating);
+  $('#lockPasscode2').classList.toggle('hidden', !creating);
   $('#lockSubmit').textContent = creating ? 'Create vault' : 'Unlock';
   $('#lockSubtitle').textContent = creating
-    ? 'No vault exists yet. Choose a strong master password — it encrypts every secret and cannot be recovered if forgotten.'
-    : 'Your vault is encrypted with a key derived from your master password.';
+    ? 'No vault exists yet. Choose a 4-digit passcode — it encrypts every secret and cannot be recovered if forgotten.'
+    : 'Your vault is encrypted with a key derived from your 4-digit passcode.';
   $('#resetVaultBtn').classList.toggle('hidden', creating);
   $('#lockError').classList.add('hidden');
-  $('#lockPassword').focus();
+  clearPasscode($('#lockPasscode'));
+  clearPasscode($('#lockPasscode2'));
+  focusFirstDigit($('#lockPasscode'));
+}
+
+/** Clear all digit inputs inside a passcode group. */
+function clearPasscode(group) {
+  group.querySelectorAll('.pass-digit').forEach((d) => { d.value = ''; });
+}
+
+/** Collect the 4 digits from a passcode group into a string. */
+function readPasscode(group) {
+  return Array.from(group.querySelectorAll('.pass-digit'))
+    .map((d) => d.value)
+    .join('');
+}
+
+/** Focus the first empty digit (or the last one if all filled). */
+function focusFirstDigit(group) {
+  const digits = group.querySelectorAll('.pass-digit');
+  for (const d of digits) {
+    if (!d.value) { d.focus(); return; }
+  }
+  digits[digits.length - 1].focus();
+}
+
+/** Auto-advance to the next digit once one is filled; handle backspace. */
+function wirePasscodeDigits(group) {
+  const digits = group.querySelectorAll('.pass-digit');
+  digits.forEach((d, i) => {
+    d.addEventListener('input', () => {
+      d.value = d.value.replace(/\D/g, '').slice(-1);
+      if (d.value && i < digits.length - 1) digits[i + 1].focus();
+    });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !d.value && i > 0) {
+        digits[i - 1].focus();
+      }
+    });
+  });
 }
 
 function wireStaticEvents() {
   $('#lockForm').addEventListener('submit', handleLockSubmit);
+  wirePasscodeDigits($('#lockPasscode'));
+  wirePasscodeDigits($('#lockPasscode2'));
   $('#resetVaultBtn').addEventListener('click', () => {
     if (confirm('Delete this vault permanently? All accounts will be lost. This cannot be undone.')) {
       vault.destroyVault();
@@ -129,35 +172,71 @@ async function handleLockSubmit(e) {
   const errorEl = $('#lockError');
   errorEl.classList.add('hidden');
 
-  const password = $('#lockPassword').value;
+  const passcode = readPasscode($('#lockPasscode'));
   const creating = vault.vaultExists() === false;
 
+  // A passcode must be exactly 4 digits.
+  if (!/^\d{4}$/.test(passcode)) {
+    shakePasscode($('#lockPasscode'));
+    return showLockError('Enter a 4-digit passcode.');
+  }
+
   if (creating) {
-    const pw2 = $('#lockPassword2').value;
-    if (password.length < 8) return showLockError('Master password must be at least 8 characters.');
-    if (password !== pw2) return showLockError('Passwords do not match.');
+    const passcode2 = readPasscode($('#lockPasscode2'));
+    if (!/^\d{4}$/.test(passcode2)) {
+      shakePasscode($('#lockPasscode2'));
+      return showLockError('Enter a 4-digit passcode to confirm.');
+    }
+    if (passcode !== passcode2) {
+      shakePasscode($('#lockPasscode2'));
+      return showLockError('Passcodes do not match.');
+    }
+    const btn = $('#lockSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Creating…';
     try {
-      await vault.createVault(password, []);
-      await enterVault(password);
+      await vault.createVault(passcode, []);
+      await enterVault(passcode);
     } catch (err) {
       showLockError('Could not create vault. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create vault';
     }
     return;
   }
 
   const btn = $('#lockSubmit');
   btn.disabled = true;
+  btn.textContent = 'Unlocking…';
   try {
-    const data = await vault.unlockVault(password);
-    state.sessionPassword = password;
-    await enterVault(password, data.accounts ?? []);
+    const data = await vault.unlockVault(passcode);
+    state.failedAttempts = 0;
+    state.sessionPasscode = passcode;
+    await enterVault(passcode, data.accounts ?? []);
   } catch {
-    await slowDown(1);
-    showLockError('Wrong password.');
-    $('#lockPassword').value = '';
+    state.failedAttempts += 1;
+    await slowDown(state.failedAttempts);
+    shakePasscode($('#lockPasscode'));
+    showLockError(state.failedAttempts >= 5
+      ? `Wrong passcode. ${30 * state.failedAttempts}s before you can try again.`
+      : 'Wrong passcode.');
+    clearPasscode($('#lockPasscode'));
+    focusFirstDigit($('#lockPasscode'));
   } finally {
     btn.disabled = false;
+    btn.textContent = 'Unlock';
   }
+}
+
+/** Visual shake on a wrong passcode. */
+function shakePasscode(group) {
+  group.querySelectorAll('.pass-digit').forEach((d) => {
+    d.classList.remove('shake');
+    // Force reflow so the animation can restart
+    void d.offsetWidth;
+    d.classList.add('shake');
+  });
 }
 
 function showLockError(msg) {
@@ -166,12 +245,12 @@ function showLockError(msg) {
   el.classList.remove('hidden');
 }
 
-async function enterVault(password, accounts) {
+async function enterVault(passcode, accounts) {
   const blob = vault.getVaultBlob();
-  const data = await vault.unlockVault(password);
+  const data = await vault.unlockVault(passcode);
   state.accounts = data.accounts ?? accounts ?? [];
-  state.key = await deriveKey(password, fromBase64(blob.salt));
-  state.sessionPassword = password;
+  state.key = await deriveKey(passcode, fromBase64(blob.salt));
+  state.sessionPasscode = passcode;
   state.unlocked = true;
   $('#lockScreen').classList.add('hidden');
   $('#app').classList.remove('hidden');
@@ -540,7 +619,7 @@ function drawQr(text, containerId) {
  * Persistence & backups
  * ===================================================================== */
 async function persist() {
-  await vault.saveVault(state.sessionPassword, state.accounts);
+  await vault.saveVault(state.sessionPasscode, state.accounts);
 }
 
 async function exportBackup() {
@@ -552,7 +631,7 @@ async function exportBackup() {
   a.download = `aegis-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  toast('Backup exported — keep it safe with your master password');
+  toast('Backup exported — keep it safe with your passcode');
 }
 
 async function handleImportFile(e) {
@@ -563,15 +642,19 @@ async function handleImportFile(e) {
     const text = await file.text();
     const parsed = JSON.parse(text);
     const backupVault = parsed.vault ?? parsed;
-    const password = prompt('Enter your master password to import the backup:');
-    if (!password) return;
-    const data = await vault.importVaultBlob(password, backupVault);
+    const passcode = prompt('Enter your 4-digit passcode to import the backup:');
+    if (!passcode) return;
+    if (!/^\d{4}$/.test(passcode)) {
+      toast('Import failed — passcode must be 4 digits');
+      return;
+    }
+    const data = await vault.importVaultBlob(passcode, backupVault);
     state.accounts = data.accounts ?? [];
-    await enterVault(password, data.accounts ?? []);
+    await enterVault(passcode, data.accounts ?? []);
     renderAccounts();
     toast('Backup imported');
   } catch {
-    toast('Import failed — wrong password or invalid backup file');
+    toast('Import failed — wrong passcode or invalid backup file');
   }
 }
 
@@ -711,10 +794,14 @@ async function restoreFromGoogle() {
     const text = await gdrive.restoreFromDrive(token);
     const parsed = JSON.parse(text);
     const backupBlob = parsed.vault ?? parsed;
-    const password = prompt('Enter your master password to restore the backup:');
-    if (!password) return;
-    const data = await vault.importVaultBlob(password, backupBlob);
-    await enterVault(password, data.accounts ?? []);
+    const passcode = prompt('Enter your 4-digit passcode to restore the backup:');
+    if (!passcode) return;
+    if (!/^\d{4}$/.test(passcode)) {
+      toast('Restore failed — passcode must be 4 digits');
+      return;
+    }
+    const data = await vault.importVaultBlob(passcode, backupBlob);
+    await enterVault(passcode, data.accounts ?? []);
     toast('Vault restored from Google Drive');
   } catch (err) {
     toast(`Restore failed: ${err.message}`);
