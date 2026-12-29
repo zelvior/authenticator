@@ -644,17 +644,16 @@ function renderGdriveStatus() {
   $('#gdriveStatus').textContent = connected ? `Connected as ${state.gdrive.email}` : 'Not connected';
   $('#gdriveConnect').classList.toggle('hidden', connected);
   $('#gdriveDisconnect').classList.toggle('hidden', !connected);
-  $('#gdriveClientId').value = state.gdrive.clientId;
 }
 
 async function connectGoogle() {
-  let clientId = $('#gdriveClientId').value.trim();
-  if (!clientId) {
-    clientId = prompt('Paste your Google OAuth Client ID (from Google Cloud Console):');
-    if (!clientId) return;
-    clientId = clientId.trim();
-    $('#gdriveClientId').value = clientId;
+  // One-click connect: the OAuth Client ID is baked into the app
+  // (js/google.js CLIENT_ID), so the user just picks their Google account.
+  if (!gdrive.clientIdConfigured()) {
+    toast('Google backup is not configured yet — the developer must set the Client ID in js/google.js');
+    return;
   }
+  const clientId = gdrive.CLIENT_ID;
   state.gdrive.clientId = clientId;
   saveGdriveState();
 
@@ -747,10 +746,6 @@ function wireSettings() {
     state.theme = e.target.checked ? 'dark' : 'light';
     localStorage.setItem('aauth.theme', state.theme);
     applyTheme();
-  });
-  $('#gdriveClientId').addEventListener('change', (e) => {
-    state.gdrive.clientId = e.target.value.trim();
-    if (state.gdrive.clientId) saveGdriveState();
   });
   $('#gdriveConnect').addEventListener('click', connectGoogle);
   $('#gdriveDisconnect').addEventListener('click', disconnectGoogle);

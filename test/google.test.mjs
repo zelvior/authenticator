@@ -3,7 +3,7 @@
  * Run: npm run test:google
  */
 import assert from 'node:assert/strict';
-import { buildAuthUrl, buildPkcePair, redirectUri, SCOPES, BACKUP_FILENAME } from '../js/google.js';
+import { buildAuthUrl, buildPkcePair, redirectUri, SCOPES, BACKUP_FILENAME, CLIENT_ID, clientIdConfigured } from '../js/google.js';
 
 let passed = 0;
 function check(name, cond) {
@@ -36,5 +36,11 @@ check('redirect matches page', url.searchParams.get('redirect_uri'), redirectUri
 
 console.log('Backup file naming:');
 check('backup filename constant', BACKUP_FILENAME, 'aegis-backup.json');
+
+console.log('One-click connect config:');
+check('CLIENT_ID exported as string', typeof CLIENT_ID === 'string');
+check('clientIdConfigured false for placeholder', !clientIdConfigured('YOUR_CLIENT_ID.apps.googleusercontent.com'));
+check('clientIdConfigured true for real id', clientIdConfigured('abc123.apps.googleusercontent.com'));
+check('clientIdConfigured default reads CLIENT_ID', clientIdConfigured() === !CLIENT_ID.startsWith('YOUR_CLIENT_ID'));
 
 console.log(`\n${passed} passed`);
