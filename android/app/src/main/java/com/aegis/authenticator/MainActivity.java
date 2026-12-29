@@ -34,7 +34,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.tabs.TabLayout;
-import com.journeyapps.barcodescanner.IntentIntegrator;
+import com.google.zxing.integration.android.IntentIntegrator;
 
 import org.json.JSONObject;
 
@@ -538,7 +538,7 @@ public class MainActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         // QR scan result (IntentIntegrator).
-        com.journeyapps.barcodescanner.IntentResult scanResult =
+        com.google.zxing.integration.android.IntentResult scanResult =
                 IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
         if (scanResult != null && scanResult.getContents() != null) {
             Account a = Totp.parseOtpAuthUri(scanResult.getContents());
