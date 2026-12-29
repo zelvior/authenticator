@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegis Authenticator</title>
+  <meta name="description" content="Encrypted, offline, privacy-first TOTP authenticator." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z' fill='%234f6ef7'/></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ===== Lock screen ===== -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-logo" aria-hidden="true">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <h1>Aegis Authenticator</h1>
+      <p id="lockSubtitle" class="lock-subtitle">Your vault is encrypted with a key derived from your master password.</p>
+      <form id="lockForm" autocomplete="off">
+        <input id="lockPassword" type="password" placeholder="Master password" autocomplete="current-password" spellcheck="false" />
+        <input id="lockPassword2" type="password" placeholder="Repeat password" class="hidden" autocomplete="new-password" spellcheck="false" />
+        <button type="submit" id="lockSubmit" class="btn btn-primary btn-block">Unlock</button>
+      </form>
+      <p id="lockError" class="lock-error hidden"></p>
+      <div class="lock-actions">
+        <button id="resetVaultBtn" class="btn btn-danger-ghost hidden">Delete vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Main app ===== -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="app-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="app-name">Aegis</span>
+        <span class="encryption-badge" title="All secrets are encrypted with AES-GCM before storage">
+          <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+          </svg>
+          Encrypted
+        </span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <input id="search" type="search" placeholder="Search accounts…" spellcheck="false" />
+        </div>
+        <div class="menu">
+          <button id="menuBtn" class="btn btn-icon" aria-label="Backup and more">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>
+            </svg>
+          </button>
+          <div id="menuPopup" class="menu-popup hidden">
+            <button data-action="export">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+              Export backup
+            </button>
+            <button data-action="import">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M4 20h16"/></svg>
+              Import backup
+            </button>
+            <button data-action="settings">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M14 17h6"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>
+              Settings
+            </button>
+            <button data-action="lock" class="danger">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              Lock now
+            </button>
+          </div>
+        </div>
+        <button id="addBtn" class="btn btn-primary" aria-label="Add account">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-logo" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <h2>No accounts yet</h2>
+        <p>Add a TOTP account by scanning a QR code, entering a secret manually, or pasting an <code>otpauth://</code> link.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('addBtn').click()">Add your first account</button>
+      </div>
+      <div id="accountGrid" class="account-grid"></div>
+    </main>
+  </div>
+
+  <!-- ===== Add account modal ===== -->
+  <div id="addModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="addModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Add account</h2>
+        <button class="btn btn-icon" data-close="addModal" aria-label="Close">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="scan">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg>
+          Scan QR
+        </button>
+        <button class="tab" data-tab="manual">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="7" cy="10" r="0.6" fill="currentColor" stroke="none"/><circle cx="11" cy="10" r="0.6" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="0.6" fill="currentColor" stroke="none"/><path d="M8 14h8"/></svg>
+          Manual
+        </button>
+        <button class="tab" data-tab="uri">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6"/><path d="M8 9l-2 2a3.5 3.5 0 0 0 5 5l2-2"/><path d="M16 9l2 2a3.5 3.5 0 0 1-5 5l-2-2"/></svg>
+          URI
+        </button>
+      </div>
+
+      <section class="tab-panel" data-panel="scan">
+        <video id="scanVideo" class="scan-video hidden" playsinline></video>
+        <div id="scanHint" class="scan-hint">Allow camera access and scan the account's QR code.</div>
+        <div class="scan-actions">
+          <button id="scanStart" class="btn btn-primary">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3"/></svg>
+            Start camera
+          </button>
+          <button id="scanStop" class="btn hidden">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            Stop
+          </button>
+        </div>
+      </section>
+
+      <section class="tab-panel hidden" data-panel="manual">
+        <label>Account name <input id="manName" type="text" placeholder="e.g. alice@example.com" /></label>
+        <label>Issuer <input id="manIssuer" type="text" placeholder="e.g. GitHub" /></label>
+        <label>Secret (Base32)
+          <div class="secret-row">
+            <input id="manSecret" type="text" placeholder="JBSWY3DPEHPK3PXP" spellcheck="false" autocapitalize="characters" />
+            <button id="manGenerate" class="btn btn-ghost" title="Generate random secret" aria-label="Generate random secret">
+              <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="0.7" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="0.7" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+        </label>
+        <div class="row-3">
+          <label>Digits
+            <select id="manDigits">
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <label>Period (s) <input id="manPeriod" type="number" min="10" max="240" value="30" /></label>
+          <label>Algorithm
+            <select id="manAlgo">
+              <option value="SHA1">SHA-1</option>
+              <option value="SHA256">SHA-256</option>
+              <option value="SHA512">SHA-512</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="tab-panel hidden" data-panel="uri">
+        <label>otpauth URI
+          <textarea id="uriInput" rows="3" placeholder="otpauth://totp/Issuer:account?secret=...&issuer=Issuer"></textarea>
+        </label>
+      </section>
+
+      <p id="addError" class="modal-error hidden"></p>
+      <div class="modal-footer">
+        <button class="btn" data-close="addModal">Cancel</button>
+        <button id="addConfirm" class="btn btn-primary">Add account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Account detail modal ===== -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detailTitle">Account</h2>
+        <button class="btn btn-icon" data-close="detailModal" aria-label="Close">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== Settings modal ===== -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="btn btn-icon" data-close="settingsModal" aria-label="Close">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="setting-row">
+        <label class="switch">
+          <input id="autoLockToggle" type="checkbox" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+        <div>
+          <div class="setting-label">Auto-lock</div>
+          <div class="setting-hint">Lock the vault when the window loses focus.</div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="switch">
+          <input id="themeToggle" type="checkbox" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+        <div>
+          <div class="setting-label">Dark theme</div>
+          <div class="setting-hint">Follow system (default), or force dark.</div>
+        </div>
+      </div>
+      <p class="modal-error">A backup exports an encrypted file — it is useless without your master password.</p>
+    </div>
+  </div>
+
+  <input id="fileInput" type="file" accept=".json,application/json" class="hidden" />
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
