@@ -4,9 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
-import android.webkit.ConsoleMessage;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -33,7 +30,6 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends android.app.Activity {
 
     private static final String ASSETS_PATH = "/assets/";
-    private static final String TAG = "Aegis";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -49,16 +45,6 @@ public class MainActivity extends android.app.Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
-            }
-        });
-
-        // Forward browser console output to logcat so JS errors are visible
-        // during debugging instead of failing silently on a blank screen.
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onConsoleMessage(ConsoleMessage message) {
-                Log.i(TAG, "console: " + message.message() + " @ " + message.lineNumber());
-                return true;
             }
         });
 
